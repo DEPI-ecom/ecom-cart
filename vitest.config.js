@@ -7,7 +7,7 @@ export default defineConfig({
             NODE_ENV: 'test',
             LOG_LEVEL: 'silent',
             DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
-            JWT_SECRET: 'test-secret-at-least-16-chars',
+            JWT_SECRET: 'test-secret-that-is-at-least-32-characters-long',
             CATALOG_SERVICE_URL: 'http://catalog.test',
             DEFAULT_CURRENCY: 'usd'
         },

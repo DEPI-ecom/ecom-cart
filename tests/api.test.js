@@ -84,7 +84,9 @@ describe('POST /cart/items', () => {
     });
 
     it.each([
-        [{ productId: 'nope', quantity: 1 }, 'productId'],
+        [{ productId: 'bad.id', quantity: 1 }, 'productId'],
+        [{ productId: 'a'.repeat(65), quantity: 1 }, 'productId'],
+        [{ productId: '', quantity: 1 }, 'productId'],
         [{ productId: UUID, quantity: 0 }, 'quantity'],
         [{ productId: UUID, quantity: 1.5 }, 'quantity'],
         [{ productId: UUID, quantity: '2' }, 'quantity'],
@@ -122,7 +124,7 @@ describe('PUT /cart/items/:itemId', () => {
     });
 
     it('400 for a bad id or a non-positive quantity (zero must use DELETE)', async () => {
-        expect((await request(app).put('/cart/items/123').set(auth).send({ quantity: 1 })).status).toBe(400);
+        expect((await request(app).put('/cart/items/bad.id').set(auth).send({ quantity: 1 })).status).toBe(400);
         expect((await request(app).put(`/cart/items/${UUID}`).set(auth).send({ quantity: 0 })).status).toBe(400);
         expect(svc.updateItem).not.toHaveBeenCalled();
     });
@@ -143,7 +145,7 @@ describe('DELETE endpoints', () => {
     });
 
     it('DELETE /cart/items/:itemId -> 400 for a bad id, 404 for a missing item', async () => {
-        expect((await request(app).delete('/cart/items/123').set(auth)).status).toBe(400);
+        expect((await request(app).delete('/cart/items/bad.id').set(auth)).status).toBe(400);
         svc.removeItem.mockRejectedValue(Object.assign(new Error('nf'), { statusCode: 404, code: 'CART_ITEM_NOT_FOUND' }));
         expect((await request(app).delete(`/cart/items/${UUID}`).set(auth)).status).toBe(404);
     });
