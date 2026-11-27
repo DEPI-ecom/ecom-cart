@@ -1,13 +1,17 @@
 import { z } from 'zod';
 
+// IDs for users, products and addresses come from the User and Catalog services,
+// which generate cuids. Accept any safe id string instead of requiring a UUID.
+const idSchema = z.string().trim().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/, 'Invalid id');
+
 export const addItemSchema = z.object({
-    productId: z.string().uuid(),
+    productId: idSchema,
     quantity: z.number().int().min(1).max(999)
 });
 export const updateItemSchema = z.object({
     quantity: z.number().int().min(1).max(999)
 });
-export const itemIdSchema = z.string().uuid();
+export const itemIdSchema = idSchema;
 
 export function parse(schema, value) {
     const result = schema.safeParse(value);
