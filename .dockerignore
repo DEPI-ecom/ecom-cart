@@ -1,6 +1,12 @@
 node_modules
+npm-debug.log*
 .git
+.gitignore
 .env
-*.log
-tests
+.env.*
 coverage
+tests
+*.md
+Dockerfile
+.dockerignore
+vitest.config.js
