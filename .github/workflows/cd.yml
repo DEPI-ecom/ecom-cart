@@ -82,10 +82,11 @@ jobs:
           git commit -am "deploy: ecom-cart $SHA"
 
           # Another service may push at the same time, so update and retry.
-          for attempt in 1 2 3 4 5; do
+          for attempt in $(seq 1 15); do
             if git push origin HEAD:main; then
               exit 0
             fi
+            sleep $((RANDOM % 5 + 1))
             git pull --rebase origin main
           done
           echo "::error::Could not push the new tag to ecom-deploy"
