@@ -24,3 +24,8 @@ jobs:
         run: |
           NAME="${GITHUB_REPOSITORY#*/}"
           docker build -t "${NAME,,}:ci" .
+      - name: Trivy image scan (report-only)
+        continue-on-error: true
+        run: |
+          NAME="${GITHUB_REPOSITORY#*/}"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 "${NAME,,}:ci"
