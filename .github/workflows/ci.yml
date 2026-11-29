@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  security-events: write
 
 jobs:
   test-and-build:
@@ -29,3 +30,14 @@ jobs:
         run: |
           NAME="${GITHUB_REPOSITORY#*/}"
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 "${NAME,,}:ci"
+      - name: Trivy SARIF report (report-only)
+        continue-on-error: true
+        run: |
+          NAME="${GITHUB_REPOSITORY#*/}"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD":/work aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 --format sarif --output /work/trivy-results.sarif "${NAME,,}:ci"
+      - name: Upload Trivy report to Security tab (report-only)
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy
