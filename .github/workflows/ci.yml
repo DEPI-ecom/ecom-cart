@@ -14,13 +14,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npx prisma generate
-      - run: npm test
+      - name: Run tests with coverage
+        run: npm run test:coverage
+      - name: SonarCloud analysis (report-only)
+        continue-on-error: true
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: npx --yes sonarqube-scanner -Dsonar.host.url=https://sonarcloud.io -Dsonar.qualitygate.wait=false
       - name: Build image
         run: |
           NAME="${GITHUB_REPOSITORY#*/}"
