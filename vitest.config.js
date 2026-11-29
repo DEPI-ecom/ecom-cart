@@ -11,6 +11,6 @@ export default defineConfig({
             CATALOG_SERVICE_URL: 'http://catalog.test',
             DEFAULT_CURRENCY: 'usd'
         },
-        coverage: { provider: 'v8', include: ['src/**/*.js'], exclude: ['src/server.js'] }
+        coverage: { provider: 'v8', include: ['src/**/*.js'], exclude: ['src/server.js'], reporter: ['text', 'lcov'] }
     }
 });
